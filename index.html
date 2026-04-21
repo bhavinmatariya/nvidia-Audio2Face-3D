@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVIDIA Audio2Face-3D Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            background: rgba(20, 20, 20, 0.9);
+            padding: 15px 25px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        button {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            min-width: 80px;
+        }
+
+        button:hover {
+            background: #357abd;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        #progress-bar {
+            width: 300px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: #4a90e2;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        #time-display {
+            position: absolute;
+            top: -25px;
+            left: 0;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(20, 20, 20, 0.9);
+            padding: 15px 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            font-size: 13px;
+            line-height: 1.6;
+            max-width: 300px;
+            z-index: 10;
+        }
+
+        #model-instructions {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(20, 20, 20, 0.95);
+            padding: 30px;
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            max-width: 600px;
+            border: 2px solid #4a90e2;
+            z-index: 100;
+            display: none;
+        }
+
+        #model-instructions.show {
+            display: block;
+        }
+
+        #model-instructions h3 {
+            color: #4a90e2;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        #model-instructions .step {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(74, 144, 226, 0.1);
+            border-left: 3px solid #4a90e2;
+            border-radius: 4px;
+        }
+
+        #model-instructions a {
+            color: #4a90e2;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        #model-instructions a:hover {
+            text-decoration: underline;
+        }
+
+        #model-instructions .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: #aaa;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        #model-instructions .close-btn:hover {
+            color: #fff;
+        }
+
+        #info h3 {
+            margin-bottom: 10px;
+            color: #4a90e2;
+        }
+
+        #status {
+            color: #aaa;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .status-loading {
+            color: #ffa500;
+        }
+
+        .status-ready {
+            color: #4ade80;
+        }
+
+        .status-error {
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container">
+        <canvas></canvas>
+        <div id="info">
+            <h3>NVIDIA Audio2Face-3D</h3>
+            <div>Drag to rotate camera</div>
+            <div>Scroll to zoom</div>
+            <div id="status" class="status-loading">Loading assets...</div>
+        </div>
+        <div id="controls">
+            <button id="play-btn" disabled>Play</button>
+            <button id="pause-btn" disabled>Pause</button>
+            <button id="reset-btn" disabled>Reset</button>
+            <div id="progress-bar">
+                <div id="time-display">0:00 / 0:00</div>
+                <div id="progress-fill"></div>
+            </div>
+        </div>
+        <div id="model-instructions">
+            <button class="close-btn" onclick="document.getElementById('model-instructions').classList.remove('show')">&times;</button>
+            <h3>📥 Need a Face Model?</h3>
+            <p>Your animation data is ready! Just download a free ARKit-compatible face model:</p>
+            
+            <div class="step">
+                <strong>Option 1: MetaHuman Head (Recommended)</strong><br>
+                <a href="https://dragonboots.gumroad.com/l/metahumanhead" target="_blank">👉 Download here (FREE)</a>
+                <br><small>Click "I want this" → Enter $0 → Download GLB</small>
+            </div>
+            
+            <div class="step">
+                <strong>Option 2: Jake Jill Face</strong><br>
+                <a href="https://sketchfab.com/3d-models/jake-jill-face-with-blendshapes-18a154f766fd4c52ab1a0a19522bba50" target="_blank">👉 Download here (FREE)</a>
+                <br><small>Click "Download" → Select "glTF Binary (.glb)"</small>
+            </div>
+            
+            <div class="step">
+                <strong>After downloading:</strong><br>
+                1. Rename file to <code>face.glb</code><br>
+                2. Place it in the <code>public/</code> folder<br>
+                3. Refresh this page!
+            </div>
+        </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
+

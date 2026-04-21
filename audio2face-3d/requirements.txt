@@ -1,0 +1,16 @@
+# Core dependencies
+gradio==4.44.0
+numpy==1.26.4
+scipy==1.13.0
+pandas==2.2.2
+PyYAML==6.0.1
+
+# gRPC and Protocol Buffers
+grpcio==1.72.0rc1
+grpcio-tools==1.72.0rc1
+protobuf==4.24.1
+
+# NVIDIA ACE protobuf definitions
+# Install from the proto/sample_wheel directory or generate from proto files
+# For HF Spaces, you'll need to include the wheel file or generated proto modules
+

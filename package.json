@@ -1,0 +1,28 @@
+{
+  "name": "nvidia-audio2face-3d-demo",
+  "version": "1.0.0",
+  "description": "Three.js demo for NVIDIA Audio2Face-3D lip-sync animation",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.160.0",
+    "papaparse": "^5.4.1"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  },
+  "keywords": [
+    "three.js",
+    "3d",
+    "audio2face",
+    "lip-sync",
+    "animation"
+  ],
+  "author": "",
+  "license": "MIT"
+}
+
